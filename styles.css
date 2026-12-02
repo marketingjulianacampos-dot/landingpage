@@ -209,3 +209,24 @@ details p{margin:0;padding:0 26px 26px;max-width:640px;color:#555;line-height:1.
 .offer-strip{position:sticky;top:0;z-index:30}
 .sticky-bar{top:var(--strip-h,0px)}
 .offer-hero{margin:28px 0 26px}
+
+/* ---- ajuste fino desktop -> celular ---- */
+.hero .lead,.turn .anchor + .big{text-wrap:balance}
+@media(max-width:600px){
+  .offer-strip{padding:6px 10px;gap:0}
+  .offer-strip .offer-label{display:none}
+  .offer-strip .cd{padding:3px 7px}
+  .offer-strip .cd b{font-size:.95rem}
+  .sticky-bar{padding:6px 16px}
+  .sticky-bar .btn-sm{padding:8px 18px;font-size:.85rem}
+  .offer-close .countdown{gap:6px}
+  .offer-close .cd{padding:8px 10px}
+  .offer-close .cd b{font-size:1.25rem}
+  .offer-close .cd small{font-size:.58rem}
+  .hero{padding:48px 0 40px}
+  .section{padding:48px 0}
+  .statement{padding:56px 0}
+  .statement .lead-strong{font-size:clamp(1.7rem,7vw,3.4rem)}
+  .statement .support{margin-top:28px;padding-top:24px}
+}
+@media(min-width:701px) and (max-width:999px){.cards{grid-template-columns:repeat(2,1fr)}}
