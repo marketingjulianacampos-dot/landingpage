@@ -1,13 +1,36 @@
 // ===== CONFIGURAÇÃO =====
-const CHECKOUT_URL = 'https://pay.kiwify.com.br/6TAC3Cd';  // carrinho padrão
-const PROMO_URL = 'https://pay.kiwify.com.br/PKJGmrl';     // valor promocional (usado só com ?oferta=promo no endereço da página)
+const CHECKOUT_URL = 'https://pay.kiwify.com.br/6TAC3Cd';  // carrinho padrão (valor normal)
+const PROMO_URL = 'https://pay.kiwify.com.br/PKJGmrl';     // carrinho da oferta especial
+// Data e hora REAIS em que a oferta termina (horário de Brasília). Exemplo: '2026-12-20T23:59:00-03:00'
+// Vazio = o timer fica escondido e os botões usam o carrinho normal.
+const OFFER_END = '';
 
-// Todos os botões levam direto ao carrinho da Kiwify.
-// Se o endereço da página terminar com ?oferta=promo, usam o link promocional.
-const promo = new URLSearchParams(location.search).get('oferta') === 'promo';
-document.querySelectorAll('[data-cta]').forEach(a => {
-  a.href = promo ? PROMO_URL : CHECKOUT_URL;
-});
+const params = new URLSearchParams(location.search);
+const demo = params.get('timer') === 'demo';              // só para pré-visualizar o timer
+const endMs = demo ? Date.now() + (2 * 86400 + 3 * 3600 + 15 * 60) * 1000 : Date.parse(OFFER_END);
+const offerOn = () => !Number.isNaN(endMs) && endMs > Date.now();
+
+// ===== Botões: oferta especial enquanto o timer estiver rodando; depois, carrinho normal =====
+function setLinks() {
+  const usePromo = params.get('oferta') === 'promo' || (offerOn() && !demo);
+  document.querySelectorAll('[data-cta]').forEach(a => { a.href = usePromo ? PROMO_URL : CHECKOUT_URL; });
+}
+
+// ===== Timer =====
+const pad = n => String(n).padStart(2, '0');
+function tick() {
+  const wraps = document.querySelectorAll('[data-offer]');
+  if (!offerOn()) { wraps.forEach(w => (w.hidden = true)); setLinks(); return false; }
+  const t = Math.floor((endMs - Date.now()) / 1000);
+  const v = { d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 };
+  document.querySelectorAll('[data-u]').forEach(el => { el.textContent = pad(v[el.dataset.u]); });
+  wraps.forEach(w => (w.hidden = false));
+  return true;
+}
+setLinks();
+if (tick()) {
+  const iv = setInterval(() => { if (!tick()) clearInterval(iv); }, 1000);
+}
 
 // ===== Barra fixa depois da dobra inicial =====
 const bar = document.getElementById('stickyBar');
