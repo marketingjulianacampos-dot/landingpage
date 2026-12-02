@@ -8,10 +8,20 @@ const OFFER_END = '2027-01-02T23:59:00-03:00';
 // Para a oferta real: coloque a data verdadeira acima e mude para false.
 const OFFER_TEMPORARY = true;
 
+// REPLAY: o timer reinicia sozinho a cada ciclo (igual para todos os visitantes, não por pessoa).
+// OFFER_LOOP_DAYS = 0 desliga o replay e usa só a data OFFER_END acima.
+const OFFER_LOOP_DAYS = 2;
+const OFFER_LOOP_START = '2026-12-02T00:00:00-03:00';   // marco zero dos ciclos
+
 const params = new URLSearchParams(location.search);
 const demo = params.get('timer') === 'demo';              // só para pré-visualizar o timer
 const endMs = demo ? Date.now() + (2 * 86400 + 3 * 3600 + 15 * 60) * 1000 : Date.parse(OFFER_END);
-const offerOn = () => !Number.isNaN(endMs) && endMs > Date.now();
+const loopMs = OFFER_LOOP_DAYS * 86400 * 1000;
+const loopOn = !demo && loopMs > 0;
+// Fim do ciclo atual: sempre o próximo múltiplo de OFFER_LOOP_DAYS desde o marco zero
+const cycleEnd = () => { const start = Date.parse(OFFER_LOOP_START); return start + (Math.floor((Date.now() - start) / loopMs) + 1) * loopMs; };
+const currentEnd = () => (loopOn ? cycleEnd() : endMs);
+const offerOn = () => (loopOn ? true : !Number.isNaN(endMs) && endMs > Date.now());
 
 // ===== Botões: oferta especial enquanto o timer estiver rodando; depois, carrinho normal =====
 function setLinks() {
@@ -24,7 +34,7 @@ const pad = n => String(n).padStart(2, '0');
 function tick() {
   const wraps = document.querySelectorAll('[data-offer]');
   if (!offerOn()) { wraps.forEach(w => (w.hidden = true)); document.documentElement.style.setProperty('--strip-h', '0px'); setLinks(); return false; }
-  const t = Math.floor((endMs - Date.now()) / 1000);
+  const t = Math.floor((currentEnd() - Date.now()) / 1000);
   const v = { d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 };
   document.querySelectorAll('[data-u]').forEach(el => { el.textContent = pad(v[el.dataset.u]); });
   wraps.forEach(w => (w.hidden = false));
