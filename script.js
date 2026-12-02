@@ -3,7 +3,10 @@ const CHECKOUT_URL = 'https://pay.kiwify.com.br/6TAC3Cd';  // carrinho padrão (
 const PROMO_URL = 'https://pay.kiwify.com.br/PKJGmrl';     // carrinho da oferta especial
 // Data e hora REAIS em que a oferta termina (horário de Brasília). Exemplo: '2026-12-20T23:59:00-03:00'
 // Vazio = o timer fica escondido e os botões usam o carrinho normal.
-const OFFER_END = '';
+const OFFER_END = '2027-01-02T23:59:00-03:00';
+// TEMPORÁRIO: data de teste só para visualizar o timer (1 mês). Com true, os botões continuam no carrinho normal.
+// Para a oferta real: coloque a data verdadeira acima e mude para false.
+const OFFER_TEMPORARY = true;
 
 const params = new URLSearchParams(location.search);
 const demo = params.get('timer') === 'demo';              // só para pré-visualizar o timer
@@ -12,7 +15,7 @@ const offerOn = () => !Number.isNaN(endMs) && endMs > Date.now();
 
 // ===== Botões: oferta especial enquanto o timer estiver rodando; depois, carrinho normal =====
 function setLinks() {
-  const usePromo = params.get('oferta') === 'promo' || (offerOn() && !demo);
+  const usePromo = params.get('oferta') === 'promo' || (offerOn() && !demo && !OFFER_TEMPORARY);
   document.querySelectorAll('[data-cta]').forEach(a => { a.href = usePromo ? PROMO_URL : CHECKOUT_URL; });
 }
 
