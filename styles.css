@@ -204,3 +204,8 @@ details p{margin:0;padding:0 26px 26px;max-width:640px;color:#555;line-height:1.
 .offer-close .cd b{font-size:1.6rem}
 .turn .big + .offer-close + .btn{margin-top:24px;display:table;margin-inline:auto}
 @media(max-width:700px){.offer-strip{gap:8px;padding:8px 12px}.offer-label{font-size:.7rem}.cd{padding:4px 7px}}
+
+/* timer: faixa fixa no topo + timer grande na primeira tela */
+.offer-strip{position:sticky;top:0;z-index:30}
+.sticky-bar{top:var(--strip-h,0px)}
+.offer-hero{margin:28px 0 26px}

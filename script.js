@@ -23,11 +23,13 @@ function setLinks() {
 const pad = n => String(n).padStart(2, '0');
 function tick() {
   const wraps = document.querySelectorAll('[data-offer]');
-  if (!offerOn()) { wraps.forEach(w => (w.hidden = true)); setLinks(); return false; }
+  if (!offerOn()) { wraps.forEach(w => (w.hidden = true)); document.documentElement.style.setProperty('--strip-h', '0px'); setLinks(); return false; }
   const t = Math.floor((endMs - Date.now()) / 1000);
   const v = { d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 };
   document.querySelectorAll('[data-u]').forEach(el => { el.textContent = pad(v[el.dataset.u]); });
   wraps.forEach(w => (w.hidden = false));
+  const strip = document.querySelector('.offer-strip');
+  document.documentElement.style.setProperty('--strip-h', (strip ? strip.offsetHeight : 0) + 'px');
   return true;
 }
 setLinks();
